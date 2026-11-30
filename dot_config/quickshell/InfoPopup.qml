@@ -28,7 +28,7 @@ PopupWindow {
             : theme.green
     readonly property string providerName: usage && usage.display_name
         ? usage.display_name
-        : providerId === "anthropic" ? "Claude" : "Codex"
+        : providerId.startsWith("anthropic") ? "Claude" : "Codex"
     readonly property string planName: usage && usage.plan ? usage.plan : "Usage overview"
     readonly property string updatedText: {
         if (!usage || !usage.fetched_at)
@@ -102,7 +102,7 @@ PopupWindow {
 
                 Text {
                     anchors.centerIn: parent
-                    text: root.providerId === "anthropic" ? "󰜡" : "󰬫"
+                    text: root.providerId.startsWith("anthropic") ? "󰜡" : "󰬫"
                     color: root.accent
                     font.family: root.theme.iconFontFamily
                     font.pixelSize: root.theme.fontSizeIcon

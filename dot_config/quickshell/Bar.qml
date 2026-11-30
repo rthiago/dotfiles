@@ -180,6 +180,15 @@ PanelWindow {
             }
 
             BarChip {
+                id: claudeSweepbrightChip
+                theme: root.theme
+                text: root.services.claudeSweepbrightText
+                accent: root.services.claudeSweepbrightError ? root.theme.red : root.theme.pink
+                selected: infoPopup.visible && infoPopup.providerId === "anthropic@sweepbright"
+                onClicked: root.openInfo(claudeSweepbrightChip, "anthropic@sweepbright", root.services.claudeSweepbrightUsage, accent)
+            }
+
+            BarChip {
                 id: codexChip
                 theme: root.theme
                 text: root.services.codexText

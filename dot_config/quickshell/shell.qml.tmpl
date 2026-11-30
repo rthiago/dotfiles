@@ -30,6 +30,19 @@ ShellRoot {
         error: null,
         fetched_at: null
     })
+    property string claudeSweepbrightText: "󰜡 SB —"
+    property bool claudeSweepbrightError: false
+    property var claudeSweepbrightUsage: ({
+        display_name: "Claude · sweepbright",
+        id: "anthropic@sweepbright",
+        plan: "",
+        metrics: [],
+        sections: [],
+        status: "loading",
+        stale: false,
+        error: null,
+        fetched_at: null
+    })
     property string codexText: "󰬫 —"
     property bool codexError: false
     property var codexUsage: ({
@@ -167,6 +180,7 @@ ShellRoot {
             const parsed = JSON.parse(output)
             const entries = parsed.entries || []
             let claude = null
+            let claudeSweepbright = null
             let codex = null
             let opencodeGo = null
             let openRouter = null
@@ -174,6 +188,7 @@ ShellRoot {
 
             for (let index = 0; index < entries.length; index++) {
                 if (entries[index].id === "anthropic") claude = entries[index]
+                if (entries[index].id === "anthropic@sweepbright") claudeSweepbright = entries[index]
                 if (entries[index].id === "openai") codex = entries[index]
                 if (entries[index].id === "opencode-go") opencodeGo = entries[index]
                 if (entries[index].id === "openrouter") openRouter = entries[index]
@@ -184,9 +199,10 @@ ShellRoot {
                 codex.metrics = UsageFormatting.withoutCodexSparkMetrics(codex.metrics)
 
             const nowMs = Date.now()
-            if (claude && claude.metrics) {
-                for (let index = 0; index < claude.metrics.length; index++) {
-                    const metric = claude.metrics[index]
+            for (const account of [claude, claudeSweepbright]) {
+                if (!account || !account.metrics) continue
+                for (let index = 0; index < account.metrics.length; index++) {
+                    const metric = account.metrics[index]
                     if (metric.label === "Fable (7d)")
                         metric.detail = UsageFormatting.pacingDetail(metric, 7 * 24 * 60, nowMs)
                 }
@@ -197,32 +213,38 @@ ShellRoot {
             }
 
             claudeUsage = claude || failedUsage("anthropic", "Claude", "No Claude usage data returned")
+            claudeSweepbrightUsage = claudeSweepbright || failedUsage("anthropic@sweepbright", "Claude · sweepbright", "No sweepbright usage data returned")
             codexUsage = codex || failedUsage("openai", "Codex", "No Codex usage data returned")
             opencodeGoUsage = opencodeGo || failedUsage("opencode-go", "OpenCode Go", "No OpenCode Go usage data returned")
             openRouterUsage = openRouter || failedUsage("openrouter", "OpenRouter", "No OpenRouter usage data returned")
             grokUsage = grok || failedUsage("grokbot", "Grok", "No Grok usage data returned")
             claudeError = claudeUsage.status === "error" || Boolean(claudeUsage.error)
+            claudeSweepbrightError = claudeSweepbrightUsage.status === "error" || Boolean(claudeSweepbrightUsage.error)
             codexError = codexUsage.status === "error" || Boolean(codexUsage.error)
             opencodeGoError = opencodeGoUsage.status === "error" || Boolean(opencodeGoUsage.error)
             openRouterError = openRouterUsage.status === "error" || Boolean(openRouterUsage.error)
             grokError = grokUsage.status === "error" || Boolean(grokUsage.error)
             claudeText = UsageFormatting.barText("󰜡", claudeUsage, nowMs)
+            claudeSweepbrightText = UsageFormatting.barText("󰜡 SB", claudeSweepbrightUsage, nowMs)
             codexText = UsageFormatting.barText("󰬫", codexUsage, nowMs)
             opencodeGoText = UsageFormatting.barText("󰚩", opencodeGoUsage, nowMs)
             openRouterText = UsageFormatting.barText("󰑩", openRouterUsage, nowMs)
             grokText = UsageFormatting.barText("󰬅", grokUsage, nowMs)
         } catch (error) {
             claudeUsage = failedUsage("anthropic", "Claude", "Could not read Claude usage")
+            claudeSweepbrightUsage = failedUsage("anthropic@sweepbright", "Claude · sweepbright", "Could not read sweepbright usage")
             codexUsage = failedUsage("openai", "Codex", "Could not read Codex usage")
             opencodeGoUsage = failedUsage("opencode-go", "OpenCode Go", "Could not read OpenCode Go usage")
             openRouterUsage = failedUsage("openrouter", "OpenRouter", "Could not read OpenRouter usage")
             grokUsage = failedUsage("grokbot", "Grok", "Could not read Grok usage")
             claudeText = "󰜡 ⚠"
+            claudeSweepbrightText = "󰜡 SB ⚠"
             codexText = "󰬫 ⚠"
             opencodeGoText = "󰚩 ⚠"
             openRouterText = "󰑩 ⚠"
             grokText = "󰬅 ⚠"
             claudeError = true
+            claudeSweepbrightError = true
             codexError = true
             opencodeGoError = true
             openRouterError = true
