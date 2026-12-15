@@ -1,0 +1,10 @@
+{
+  "layout": "splitv",
+  "type": "con",
+  "nodes": [
+    {"type": "con", "percent": 0.38, "swallows": [{"class": "^btop$"}]},
+    {"type": "con", "percent": 0.41, "swallows": [{"class": "^ws10-tclock$"}]},
+    {"type": "con", "percent": 0.12, "swallows": [{"class": "^ws10-dtop$"}]},
+    {"type": "con", "percent": 0.09, "swallows": [{"class": "^ws10-ssh$"}]}
+  ]
+}
